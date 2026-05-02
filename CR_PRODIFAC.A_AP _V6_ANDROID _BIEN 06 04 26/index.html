@@ -1,0 +1,167 @@
+<!-- CR_PRODIFACA_APP - PANEL ADMINISTRATIVO (CON RASTREADOR DE MAESTROS) -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>DIRECTOR - CR_PRODIFACA_APP</title>
+    
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    <link rel="apple-touch-icon" href="logo.jpg">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Orbitron:wght@700;900&family=Montserrat:wght@800;900&family=Rajdhani:wght@600;700&display=swap');
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+        :root { --naranja: #FF6600; --verde: #00FF00; --amarillo: #FFCC00; --fondo: #0a0b10; --rojo: #ff3333; }
+        
+        body, html { background-color: #000; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; overflow: hidden; font-family: 'Rajdhani', sans-serif; }
+        
+        #app-container { 
+            width: 250px; height: 485px; 
+            background-color: var(--fondo); 
+            display: flex; flex-direction: column; 
+            border: 2px solid transparent; 
+            border-radius: 20px; overflow: hidden; position: relative;
+            transition: all 0.5s ease-in-out;
+        }
+
+        /* --- AURA INTELIGENTE --- */
+        .aura-amarilla { border-color: var(--amarillo) !important; animation: pAma 1.5s infinite alternate; }
+        .aura-verde { border-color: var(--verde) !important; animation: pVer 2s infinite alternate; }
+        .aura-roja { border-color: var(--rojo) !important; animation: pRoj 1s infinite alternate; }
+        
+        @keyframes pAma { from { box-shadow: 0 0 10px rgba(255,204,0,0.4); } to { box-shadow: 0 0 35px rgba(255,204,0,0.8), inset 0 0 15px rgba(255,204,0,0.3); } }
+        @keyframes pVer { from { box-shadow: 0 0 10px rgba(0,255,0,0.4); } to { box-shadow: 0 0 40px rgba(0,255,0,0.8), inset 0 0 20px rgba(0,255,0,0.3); } }
+        @keyframes pRoj { from { box-shadow: 0 0 10px rgba(255,51,51,0.5); } to { box-shadow: 0 0 45px rgba(255,51,51,0.9), inset 0 0 25px rgba(255,51,51,0.4); } }
+
+        /* HEADER */
+        .header { background: linear-gradient(180deg, rgba(139, 0, 0, 0.6), transparent); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 15px 0 10px; text-align: center; }
+        .header h1 { font-family: 'Black Ops One', cursive; font-size: 24px; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .titulo-principal { transition: color 0.5s ease-in-out; }
+        #status-dot { font-size: 16px; transition: all 0.3s ease; }
+        
+        .aura-amarilla .titulo-principal { color: var(--amarillo); animation: tA 1.5s infinite alternate; }
+        .aura-verde .titulo-principal { color: var(--verde); animation: tV 2s infinite alternate; }
+        .aura-roja .titulo-principal { color: var(--rojo); animation: tR 1s infinite alternate; }
+        
+        @keyframes tA { from { text-shadow: 0 0 5px var(--amarillo); opacity: 0.7; } to { text-shadow: 0 0 25px var(--amarillo); opacity: 1; } }
+        @keyframes tV { from { text-shadow: 0 0 5px var(--verde); opacity: 0.7; } to { text-shadow: 0 0 30px var(--verde); opacity: 1; } }
+        @keyframes tR { from { text-shadow: 0 0 5px var(--rojo); opacity: 0.7; } to { text-shadow: 0 0 30px var(--rojo); opacity: 1; } }
+
+        .slogan { font-family: 'Orbitron'; color: var(--rojo); font-size: 10px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+        .id-tag { font-family: 'Black Ops One', cursive; color: #E0E0E0; font-size: 13px; margin-top: 2px; letter-spacing: 1px; }
+
+        /* MONITOR DE MAESTROS EN VIVO */
+        .live-monitor { background: #111; margin: 12px 15px 0; border-radius: 8px; padding: 8px; text-align: center; border: 1.5px solid var(--verde); box-shadow: 0 0 15px rgba(0,255,0,0.2); }
+        .live-monitor .title { font-family: 'Orbitron'; font-size: 9px; font-weight: 900; letter-spacing: 1.5px; color: var(--verde); text-transform: uppercase; }
+        .live-monitor .number { font-family: 'Montserrat'; font-size: 38px; font-weight: 900; line-height: 1; margin-top: 2px; color: white; }
+
+        /* BOTONES */
+        .main-content { padding: 10px 15px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; justify-content: center; }
+        .btn-boss { width: 100%; padding: 12px; background-color: #15161A; border-radius: 10px; font-family: 'Rajdhani'; font-size: 12px; font-weight: 700; cursor: pointer; text-transform: uppercase; color: white; border: 1.5px solid #444; transition: transform 0.1s; }
+        .btn-boss:active { transform: scale(0.95); }
+        .btn-green { border-color: var(--verde); color: var(--verde); font-weight: 900; }
+        .btn-blue { border-color: #00CCFF; color: #00CCFF; }
+
+        .footer { text-align: center; padding: 12px; border-top: 1px solid #222; background: #050608; }
+        .footer span { font-family: 'Orbitron'; color: white; font-size: 10px; letter-spacing: 3px; font-weight: 900; }
+
+        /* OVERLAYS */
+        #qr-overlay { display: none; position: absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.96); z-index:100; flex-direction:column; align-items:center; justify-content:center; }
+        .qr-card { background:white; padding:12px; border-radius:15px; text-align:center; border: 3px solid var(--verde); }
+        .qr-card img { width: 140px; height: 140px; }
+        .qr-card p { color: black; font-size: 10px; font-weight: bold; margin-top: 8px; font-family: 'Orbitron'; }
+    </style>
+</head>
+<body>
+    <div id="app-container" class="aura-amarilla">
+        <div class="header">
+            <h1><span class="titulo-principal">PRODIFAC.A</span> <span id="status-dot">🟡</span></h1>
+            <div class="slogan">PODER EN REDES</div>
+            <div class="id-tag">CR_PRODIFACA_APP</div>
+        </div>
+
+        <div class="live-monitor">
+            <div class="title">MAESTROS EN LÍNEA</div>
+            <div class="number" id="live-count">0</div>
+        </div>
+
+        <main class="main-content">
+            <button class="btn-boss" style="border-color:var(--rojo); color:var(--rojo)" onclick="alert('AUDITORÍA:\nConectando a base de datos segura...')">🔍 AUDITAR RED</button>
+            <button class="btn-boss btn-green" onclick="mostrarQR('maestro')">🔑 ENTREGAR PANTALLA MAESTRA</button>
+            <button class="btn-boss btn-blue" onclick="mostrarQR('registro')">📋 QR REGISTRO PROFORMA</button>
+            <button class="btn-boss" style="border-color:var(--naranja); color:var(--naranja)" onclick="copiarLink()">🔗 COPIAR ENLACE REGISTRO</button>
+        </main>
+
+        <div class="footer"><span>PANEL DIRECTOR</span></div>
+
+        <div id="qr-overlay" onclick="this.style.display='none'">
+            <div class="qr-card" id="qr-box">
+                <img id="qr-img" src="" alt="QR">
+                <p id="qr-txt"></p>
+            </div>
+            <p style="color:white; font-size:10px; margin-top:15px; font-family:'Orbitron'">TOCAR PARA CERRAR</p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+        
+        const config = { apiKey: "AIzaSyCMI7FI7bwcs7jazKx6vJU4MIuVDh5t63E", authDomain: "cr-prodifaca-app-v1.firebaseapp.com", projectId: "cr-prodifaca-app-v1", storageBucket: "cr-prodifaca-app-v1.firebasestorage.app", messagingSenderId: "856195717285", appId: "1:856195717285:web:a1a426249ffa3ff2c8d54c" };
+        const app = initializeApp(config); const db = getFirestore(app); const auth = getAuth(app);
+        
+        const container = document.getElementById('app-container');
+        const dot = document.getElementById('status-dot');
+        const counter = document.getElementById('live-count');
+        
+        function setAura(estado) {
+            container.className = '';
+            if(estado === 'amarillo') { container.classList.add('aura-amarilla'); dot.innerText = '🟡'; }
+            if(estado === 'verde') { container.classList.add('aura-verde'); dot.innerText = '🟢'; }
+            if(estado === 'rojo') { container.classList.add('aura-roja'); dot.innerText = '🔴'; }
+        }
+
+        let maestrosMap = new Map(); // Mapa para guardar los latidos de cada maestro
+
+        onAuthStateChanged(auth, (user) => { 
+            if(user) { 
+                setAura('verde'); 
+                
+                // Escuchar los latidos de los Maestros
+                onSnapshot(collection(db, 'artifacts', 'cr-prodifaca-app-v1', 'public', 'data', 'maestros_activos'), (snap) => {
+                    snap.docs.forEach(doc => {
+                        maestrosMap.set(doc.id, doc.data().time); // Guardamos la hora de su último latido
+                    });
+                });
+
+                // REVISIÓN INTELIGENTE: Cada 1 segundo, verifica quién sigue vivo
+                setInterval(() => {
+                    const ahora = Date.now();
+                    let activos = 0;
+                    maestrosMap.forEach((ultimoLatido, id) => {
+                        // Si latió hace menos de 15 segundos, está vivo
+                        if(ahora - ultimoLatido < 15000) { activos++; }
+                    });
+                    counter.innerText = activos;
+                }, 1000);
+            }
+        });
+
+        signInAnonymously(auth).catch(() => setAura('rojo'));
+    </script>
+
+    <script>
+        function mostrarQR(tipo) {
+            const overlay = document.getElementById('qr-overlay'); const img = document.getElementById('qr-img'); const txt = document.getElementById('qr-txt'); const box = document.getElementById('qr-box');
+            let data = "";
+            if(tipo === 'maestro') { data = "https://cheery-tartufo-460c91.netlify.app/pantalla_maestra.html"; txt.innerText = "ACCESO DUEÑO (MAESTRO)"; box.style.borderColor = "var(--verde)"; } 
+            else { data = "https://forms.gle/VhaMgkintzVDsfzR6"; txt.innerText = "REGISTRO DE CLIENTES"; box.style.borderColor = "#00CCFF"; }
+            img.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(data)}`; overlay.style.display = 'flex';
+        }
+        function copiarLink() { const temp = document.createElement("textarea"); temp.value = "https://forms.gle/VhaMgkintzVDsfzR6"; document.body.appendChild(temp); temp.select(); document.execCommand("copy"); document.body.removeChild(temp); alert("Enlace Copiado al Portapapeles ✅"); }
+    </script>
+</body>
+</html>
